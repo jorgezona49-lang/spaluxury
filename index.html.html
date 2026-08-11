@@ -1,0 +1,1913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SPA LUXURY · Profesional</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <!-- html2canvas + jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ===== RESET Y VARIABLES ===== */
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --text: #1a2634;
+      --text-secondary: #4a5a6e;
+      --border: #dce3ed;
+      --primary: #1a2a3a;
+      --primary-hover: #2c405a;
+      --gold: #c9a84c;
+      --gold-hover: #b8953a;
+      --shadow: 0 4px 16px rgba(0,0,0,0.06);
+      --radius: 14px;
+      --transition: 0.25s ease;
+      --font: 'Poppins', 'Segoe UI', sans-serif;
+    }
+    body.dark {
+      --bg: #12161c;
+      --surface: #1e2836;
+      --text: #e8edf4;
+      --text-secondary: #b0c0d0;
+      --border: #3a4a5a;
+      --primary: #c9a84c;
+      --primary-hover: #dbb85c;
+      --gold: #c9a84c;
+      --gold-hover: #dbb85c;
+      --shadow: 0 4px 16px rgba(0,0,0,0.5);
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      transition: background var(--transition), color var(--transition);
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    #app { max-width: 1440px; width:100%; }
+
+    /* ===== BARRA SUPERIOR ===== */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap:12px;
+      margin-bottom:24px;
+      padding:12px 20px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border:1px solid var(--border);
+    }
+    .logo {
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:1.4rem;
+      font-weight:700;
+      color:var(--gold);
+    }
+    .logo input {
+      background:transparent;
+      border:none;
+      border-bottom:2px solid var(--gold);
+      color:var(--text);
+      font-size:1.2rem;
+      font-weight:600;
+      padding:2px 6px;
+      width:180px;
+      outline:none;
+      transition: border-color var(--transition);
+    }
+    .logo input:focus { border-bottom-color:var(--primary-hover); }
+    .logo small { font-weight:400; font-size:0.9rem; color:var(--text-secondary); margin-left:4px; }
+
+    .nav-buttons {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+    }
+    .nav-btn {
+      background:transparent;
+      border:none;
+      padding:6px 16px;
+      border-radius:30px;
+      font-size:0.85rem;
+      font-weight:500;
+      color:var(--text-secondary);
+      cursor:pointer;
+      transition:all var(--transition);
+      border:1px solid transparent;
+    }
+    .nav-btn:hover { background:var(--border); color:var(--text); }
+    .nav-btn.active { background:var(--gold); color:#fff; border-color:var(--gold); }
+
+    .theme-toggle {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:30px;
+      padding:6px 16px;
+      font-size:0.85rem;
+      font-weight:500;
+      color:var(--text);
+      cursor:pointer;
+      transition:background var(--transition);
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .theme-toggle:hover { background:var(--border); }
+
+    /* ===== SECCIONES ===== */
+    .section {
+      display:none;
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:24px 20px;
+      box-shadow:var(--shadow);
+      border:1px solid var(--border);
+      margin-top:8px;
+      animation:fade 0.3s ease;
+    }
+    .section.active { display:block; }
+    @keyframes fade { from{opacity:0.3;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .section-title {
+      font-size:1.4rem;
+      font-weight:600;
+      margin-bottom:20px;
+      color:var(--gold);
+      border-bottom:2px solid var(--border);
+      padding-bottom:8px;
+    }
+
+    /* ===== DASHBOARD ===== */
+    .stats-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(160px,1fr));
+      gap:16px;
+      margin-bottom:24px;
+    }
+    .stat-card {
+      background:var(--bg);
+      border-radius:var(--radius);
+      padding:16px;
+      text-align:center;
+      border:1px solid var(--border);
+      transition:transform var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover { transform:translateY(-3px); box-shadow:var(--shadow); }
+    .stat-card .numero { font-size:2.2rem; font-weight:700; color:var(--gold); }
+    .stat-card .etiqueta { font-size:0.85rem; color:var(--text-secondary); margin-top:4px; }
+
+    /* ===== FORMULARIOS Y TABLAS ===== */
+    .row {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      margin-bottom:14px;
+    }
+    input, select, textarea, button {
+      font:inherit;
+      color:var(--text);
+      background:var(--bg);
+      border:1px solid var(--border);
+      border-radius:8px;
+      padding:8px 14px;
+      transition:border var(--transition), box-shadow var(--transition);
+      outline:none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color:var(--gold);
+      box-shadow:0 0 0 3px rgba(201,168,76,0.25);
+    }
+    button {
+      background:var(--gold);
+      color:#fff;
+      border:none;
+      font-weight:500;
+      cursor:pointer;
+      padding:8px 20px;
+      border-radius:30px;
+      transition:background var(--transition), transform 0.1s;
+    }
+    button:hover { background:var(--gold-hover); }
+    button:active { transform:scale(0.96); }
+    button.secondary { background:var(--border); color:var(--text); }
+    button.secondary:hover { background:#b5c0d0; }
+    button.danger { background:#c0392b; }
+    button.danger:hover { background:#a93226; }
+    button.success { background:#2e7d32; }
+    button.success:hover { background:#1b5e20; }
+    button.small { padding:4px 12px; font-size:0.8rem; }
+
+    .table-wrap { overflow-x:auto; margin-top:8px; }
+    table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+    th { text-align:left; padding:10px 8px; border-bottom:2px solid var(--border); color:var(--text-secondary); font-weight:600; }
+    td { padding:10px 8px; border-bottom:1px solid var(--border); vertical-align:middle; }
+    tr:last-child td { border-bottom:none; }
+
+    .search-box {
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    .search-box input { flex:1; min-width:160px; }
+    .search-box .btn-group { display:flex; gap:6px; flex-wrap:wrap; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      display:none;
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.5);
+      z-index:1000;
+      justify-content:center;
+      align-items:center;
+      backdrop-filter:blur(4px);
+    }
+    .modal-overlay.active { display:flex; }
+    .modal {
+      background:var(--surface);
+      border-radius:var(--radius);
+      padding:28px 24px;
+      max-width:560px;
+      width:90%;
+      max-height:90vh;
+      overflow-y:auto;
+      box-shadow:0 8px 30px rgba(0,0,0,0.3);
+      animation:modalIn 0.25s ease;
+    }
+    @keyframes modalIn { from{transform:scale(0.9);opacity:0} to{transform:scale(1);opacity:1} }
+    .modal h2 { margin-bottom:16px; color:var(--gold); border-bottom:2px solid var(--border); padding-bottom:8px; }
+    .modal .field { margin-bottom:12px; display:flex; flex-direction:column; gap:4px; }
+    .modal .field label { font-weight:500; font-size:0.9rem; color:var(--text-secondary); }
+    .modal .field input, .modal .field select, .modal .field textarea { width:100%; }
+    .modal .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:16px; }
+
+    /* ===== DESPACHOS ===== */
+    .despacho-card {
+      background:var(--surface);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:14px;
+      margin-bottom:16px;
+      box-shadow:var(--shadow);
+    }
+    .despacho-card .header {
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:10px;
+    }
+    .despacho-card .header .titulo { font-weight:600; font-size:1.05rem; }
+    .despacho-card .header .estado { font-size:0.8rem; padding:2px 12px; border-radius:30px; }
+    .estado.abierto { background:#d4edda; color:#155724; }
+    .estado.cerrado { background:#f8d7da; color:#721c24; }
+    body.dark .estado.abierto { background:#1e3a2a; color:#a3d8b4; }
+    body.dark .estado.cerrado { background:#3a1e1e; color:#d8a3a3; }
+
+    .despacho-card .campos {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:8px;
+    }
+    .despacho-card .campos input, .despacho-card .campos select, .despacho-card .campos textarea {
+      flex:1;
+      min-width:120px;
+    }
+    .despacho-card .campos textarea { min-width:200px; resize:vertical; }
+
+    .despacho-items {
+      margin:8px 0;
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      padding:8px;
+      background:var(--bg);
+    }
+    .despacho-item {
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:8px;
+      padding:4px 0;
+      border-bottom:1px solid var(--border);
+    }
+    .despacho-item:last-child { border-bottom:none; }
+    .despacho-item .info { flex:1; font-size:0.9rem; }
+    .despacho-item .info strong { font-weight:600; }
+    .despacho-item .actions { display:flex; gap:6px; }
+
+    .despacho-agregar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+      margin-top:6px;
+    }
+    .despacho-agregar select { flex:1; min-width:140px; }
+    .despacho-agregar input { width:100px; }
+
+    .campo-busqueda { position:relative; flex:1; min-width:140px; }
+    .campo-busqueda input { width:100%; }
+    .campo-busqueda select { width:100%; margin-top:4px; }
+
+    /* ===== ALERTAS ===== */
+    .alert-stock {
+      background:#fef9e7;
+      border-left:4px solid #f1c40f;
+      padding:8px 14px;
+      border-radius:6px;
+      margin-bottom:12px;
+      color:#7d6608;
+      font-size:0.9rem;
+    }
+    body.dark .alert-stock { background:#3d3a1a; color:#f1c40f; border-left-color:#f1c40f; }
+
+    /* ===== BLOCK DE NOTAS ===== */
+    .block-notas {
+      margin-top: 20px;
+      background: var(--bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .block-notas textarea {
+      width: 100%;
+      min-height: 150px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.9rem;
+      resize: vertical;
+      color: var(--text);
+    }
+    .block-notas .acciones {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .block-notas .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+    .block-notas .file-input-wrapper input[type="file"] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .block-notas .ayuda {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+
+    /* ===== INFORME DESPACHOS ===== */
+    .informe-container {
+      margin-top: 20px;
+      background: var(--bg);
+      padding: 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+    .informe-container .resumen {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px,1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .informe-container .resumen .item {
+      background: var(--surface);
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .informe-container .resumen .item .valor {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .informe-container .resumen .item .label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:768px) {
+      .top-bar { flex-direction:column; align-items:stretch; }
+      .nav-buttons { justify-content:center; }
+      .theme-toggle { align-self:center; }
+      .row { flex-direction:column; align-items:stretch; }
+      .row button { align-self:flex-start; }
+      .despacho-card .campos { flex-direction:column; align-items:stretch; }
+      .despacho-card .header { flex-direction:column; align-items:stretch; }
+      .despacho-item { flex-direction:column; align-items:stretch; }
+      .despacho-item .actions { justify-content:flex-end; }
+      .despacho-agregar { flex-direction:column; align-items:stretch; }
+      .despacho-agregar input { width:100%; }
+      .historial-filtros { flex-direction:column; }
+      .stats-filtro { flex-direction:column; }
+      .modal { padding:16px; }
+    }
+    @media print {
+      .top-bar, .nav-buttons, .theme-toggle, .search-box, .btn-group, .no-print { display:none !important; }
+      .section { box-shadow:none !important; border:1px solid #ccc !important; page-break-inside:avoid; }
+      body { background:white !important; }
+      .table-wrap { overflow:visible !important; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== BARRA SUPERIOR ===== -->
+  <header class="top-bar">
+    <div class="logo">
+      <span>✨</span>
+      <input type="text" id="empresaInput" placeholder="Nombre empresa" value="SPA LUXURY" />
+      <small>professional</small>
+    </div>
+    <nav class="nav-buttons" id="mainNav">
+      <button class="nav-btn active" data-section="dashboard">📊 Dashboard</button>
+      <button class="nav-btn" data-section="inventario">📦 Inventario</button>
+      <button class="nav-btn" data-section="entradas">⬆ Entradas</button>
+      <button class="nav-btn" data-section="despachos">📤 Despachos</button>
+      <button class="nav-btn" data-section="retiros">🔽 Retiros</button>
+      <button class="nav-btn" data-section="historial">📋 Historial</button>
+      <button class="nav-btn" data-section="estadisticas">📊 Stats</button>
+      <button class="nav-btn" data-section="ajustes">⚙ Ajustes</button>
+    </nav>
+    <button class="theme-toggle" id="themeToggle">🌓 Modo</button>
+  </header>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section id="section-dashboard" class="section active">
+    <h2 class="section-title">📊 Dashboard</h2>
+    <div class="stats-grid" id="dashboardStats">
+      <div class="stat-card"><div class="numero" id="dashTotalProd">0</div><div class="etiqueta">Total productos</div></div>
+      <div class="stat-card"><div class="numero" id="dashStockTotal">0</div><div class="etiqueta">Stock total (g)</div></div>
+      <div class="stat-card"><div class="numero" id="dashStockBajo">0</div><div class="etiqueta">Stock bajo (&lt;50g)</div></div>
+      <div class="stat-card"><div class="numero" id="dashEntradasHoy">0</div><div class="etiqueta">Entradas hoy (g)</div></div>
+      <div class="stat-card"><div class="numero" id="dashSalidasHoy">0</div><div class="etiqueta">Salidas hoy (g)</div></div>
+    </div>
+    <div style="display:flex; gap:16px; flex-wrap:wrap;">
+      <div style="flex:1; min-width:250px; background:var(--bg); padding:16px; border-radius:var(--radius); border:1px solid var(--border);">
+        <h3 style="font-size:1rem; margin-bottom:8px;">📦 Últimos movimientos</h3>
+        <div id="dashUltimosMovimientos" style="font-size:0.9rem; color:var(--text-secondary);">Cargando...</div>
+      </div>
+      <div style="flex:1; min-width:250px; background:var(--bg); padding:16px; border-radius:var(--radius); border:1px solid var(--border);">
+        <h3 style="font-size:1rem; margin-bottom:8px;">⚠️ Stock crítico</h3>
+        <div id="dashStockCritico" style="font-size:0.9rem; color:var(--text-secondary);">Cargando...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INVENTARIO ===== -->
+  <section id="section-inventario" class="section">
+    <h2 class="section-title">📦 Inventario</h2>
+    <div class="search-box">
+      <input type="text" id="searchInventario" placeholder="Buscar producto..." />
+      <div class="btn-group no-print">
+        <button id="btnAgregarProducto">+ Agregar</button>
+        <button id="btnExportCSV" class="secondary">📥 CSV</button>
+        <button id="btnExportPDF" class="secondary">📄 PDF</button>
+        <button id="btnImprimir" class="secondary">🖨️ Imprimir</button>
+      </div>
+    </div>
+    <div id="alertStockBajo" class="alert-stock" style="display:none;"></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Marca</th><th>Nombre</th><th>Categoría</th><th>Precio (€)</th><th>Stock (g)</th><th>Notas</th><th>Acciones</th></tr></thead>
+        <tbody id="tablaInventario"></tbody>
+      </table>
+    </div>
+
+    <!-- ===== BLOCK DE NOTAS (con carga de archivo e importación) ===== -->
+    <div class="block-notas">
+      <h3 style="font-size:1rem; margin-bottom:8px; color:var(--gold);">📝 Block de notas</h3>
+      <textarea id="notasInventario" placeholder="Pega aquí el contenido de tu archivo de productos. Formato esperado (separado por tabulaciones o múltiples espacios):&#10;Marca    Nombre    Categoría    Proveedor    Precio    Código_de_barras    Gramaje    Stock_inicial"></textarea>
+      <div class="acciones">
+        <button id="btnGuardarNotas" class="secondary small">💾 Guardar notas</button>
+        <button id="btnImportarNotas" class="success small">📥 Importar productos desde notas</button>
+        <div class="file-input-wrapper">
+          <button class="secondary small" style="pointer-events:none;">📂 Cargar archivo</button>
+          <input type="file" id="fileInputNotas" accept=".txt,.csv" />
+        </div>
+        <span id="mensajeNotas" style="font-size:0.85rem; color:var(--text-secondary); align-self:center;"></span>
+      </div>
+      <div class="ayuda">📌 Formato: Marca (texto) | Nombre (texto) | Categoría | Proveedor | Precio (número) | Código (texto) | Gramaje (número) | Stock_inicial (número)</div>
+    </div>
+  </section>
+
+  <!-- ===== ENTRADAS ===== -->
+  <section id="section-entradas" class="section">
+    <h2 class="section-title">⬆ Entradas</h2>
+    <div class="row">
+      <div class="campo-busqueda">
+        <input type="text" id="entradaBuscar" placeholder="Buscar producto..." />
+        <select id="entradaProductoSelect"></select>
+      </div>
+      <input type="number" id="entradaCantidad" placeholder="Unidades" min="1" value="1" style="width:120px;" />
+      <select id="entradaProveedorSelect" style="flex:1;min-width:140px;">
+        <option value="">-- Proveedor --</option>
+      </select>
+      <button id="btnRegistrarEntrada">Registrar entrada</button>
+    </div>
+    <div id="mensajeEntrada" style="margin-top:8px;font-size:0.9rem;color:var(--text-secondary);"></div>
+  </section>
+
+  <!-- ===== DESPACHOS ===== -->
+  <section id="section-despachos" class="section">
+    <h2 class="section-title">📤 Despachos</h2>
+    <div class="row">
+      <label style="display:flex;align-items:center;gap:6px;"><span>Fecha:</span><input type="date" id="fechaDespacho" style="width:auto;" /></label>
+      <label style="display:flex;align-items:center;gap:6px;"><span>Estilista:</span>
+        <select id="filtroEstilistaDespacho"><option value="">Todos</option></select>
+      </label>
+      <button id="btnNuevoDespacho" class="success">➕ Nuevo</button>
+      <span id="infoDia" style="color:var(--text-secondary);font-size:0.9rem;"></span>
+    </div>
+    <div id="listaDespachos"></div>
+    <div id="mensajeDespacho" style="margin-top:8px;font-size:0.9rem;color:var(--text-secondary);"></div>
+  </section>
+
+  <!-- ===== RETIROS ===== -->
+  <section id="section-retiros" class="section">
+    <h2 class="section-title">🔽 Retiros</h2>
+    <div class="row">
+      <div class="campo-busqueda">
+        <input type="text" id="retiroBuscar" placeholder="Buscar producto..." />
+        <select id="retiroProductoSelect"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;">
+        <input type="number" id="retiroCantidad" placeholder="Gramos" min="1" value="1" style="width:100px;" />
+        <span style="font-weight:600;color:var(--text-secondary);">g</span>
+      </div>
+      <input type="text" id="retiroMotivo" placeholder="Motivo (ej: merma)" style="flex:1;min-width:140px;" />
+      <button id="btnRegistrarRetiro" class="danger">Registrar retiro</button>
+    </div>
+    <div id="mensajeRetiro" style="margin-top:8px;font-size:0.9rem;color:var(--text-secondary);"></div>
+  </section>
+
+  <!-- ===== HISTORIAL ===== -->
+  <section id="section-historial" class="section">
+    <h2 class="section-title">📋 Historial</h2>
+    <div class="historial-filtros">
+      <input type="date" id="histFechaDesde" />
+      <input type="date" id="histFechaHasta" />
+      <input type="text" id="histFiltroTexto" placeholder="Buscar..." />
+      <select id="histFiltroEstilista"><option value="">Todos los estilistas</option></select>
+      <select id="histFiltroTipo"><option value="">Todos</option><option value="entrada">Entradas</option><option value="salida">Salidas</option><option value="retiro">Retiros</option></select>
+      <button id="btnAplicarFiltroHistorial" class="secondary">Filtrar</button>
+      <button id="btnLimpiarHistorial" class="secondary">Limpiar todo</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fecha</th><th>Tipo</th><th>Responsable</th><th>Cliente</th><th>Producto</th><th>Gramos</th><th>Motivo</th></tr></thead>
+        <tbody id="tablaHistorial"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== ESTADÍSTICAS (con informe de despachos) ===== -->
+  <section id="section-estadisticas" class="section">
+    <h2 class="section-title">📊 Estadísticas</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="numero" id="totalEntradas">0</div><div class="etiqueta">Entradas (g)</div></div>
+      <div class="stat-card"><div class="numero" id="totalSalidas">0</div><div class="etiqueta">Salidas (g)</div></div>
+      <div class="stat-card"><div class="numero" id="totalRetiros">0</div><div class="etiqueta">Retiros (g)</div></div>
+      <div class="stat-card"><div class="numero" id="totalProductos">0</div><div class="etiqueta">Productos</div></div>
+    </div>
+    <div class="stats-filtro">
+      <input type="date" id="statsFechaDesde" />
+      <input type="date" id="statsFechaHasta" />
+      <select id="statsProductoFiltro"><option value="">Todos los productos</option></select>
+      <button id="btnActualizarStats" class="secondary">Actualizar</button>
+    </div>
+    <div class="chart-container" style="height:250px; margin:20px 0;">
+      <canvas id="chartProductos"></canvas>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Producto</th><th>Entradas</th><th>Salidas</th><th>Retiros</th><th>Stock</th></tr></thead>
+        <tbody id="tablaEstadisticas"></tbody>
+      </table>
+    </div>
+    <h3 style="margin-top:20px;">🏆 Top estilistas</h3>
+    <div id="topEstilistas" style="margin-top:8px;"></div>
+
+    <!-- ===== INFORME DE DESPACHOS POR MES/AÑO ===== -->
+    <hr style="margin: 30px 0; border: 1px solid var(--border);" />
+    <h3 style="font-size:1.2rem; color:var(--gold);">📄 Informe de despachos (salidas)</h3>
+    <div class="row" style="margin-top:10px;">
+      <label>Mes:
+        <select id="informeMes">
+          <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+          <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+          <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+          <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+        </select>
+      </label>
+      <label>Año:
+        <select id="informeAnio">
+          <option value="2023">2023</option><option value="2024">2024</option><option value="2025">2025</option>
+          <option value="2026" selected>2026</option><option value="2027">2027</option>
+        </select>
+      </label>
+      <button id="btnGenerarInforme" class="secondary">📊 Generar informe</button>
+      <button id="btnExportarInformePDF" class="secondary">📄 Exportar PDF</button>
+    </div>
+    <div id="informeContainer" class="informe-container" style="display:none;">
+      <!-- Aquí se renderiza el informe -->
+    </div>
+  </section>
+
+  <!-- ===== AJUSTES ===== -->
+  <section id="section-ajustes" class="section">
+    <h2 class="section-title">⚙ Ajustes</h2>
+    <p style="margin-bottom:12px;">Almacenamiento local. Los datos se guardan automáticamente.</p>
+    <button id="btnResetearDatos" class="danger">🔄 Resetear todos los datos</button>
+    <div id="mensajeAjustes" style="margin-top:10px;font-size:0.9rem;color:var(--text-secondary);"></div>
+    <h3 style="margin-top:24px;">📉 Stock bajo (&lt;50g)</h3>
+    <div id="listaProductosBajos" style="margin-top:8px;"></div>
+    <h3 style="margin-top:24px;">📦 Todos los productos</h3>
+    <div id="listaCompletaProductos" style="margin-top:8px;"></div>
+  </section>
+
+  <!-- ===== MODALES ===== -->
+  <!-- Modal Producto -->
+  <div class="modal-overlay" id="modalProducto">
+    <div class="modal">
+      <h2 id="modalTitle">Agregar Producto</h2>
+      <div class="field"><label>Marca *</label><input type="text" id="fMarca" placeholder="L'Oréal" /></div>
+      <div class="field"><label>Nombre *</label><input type="text" id="fNombre" placeholder="Champú nutritivo" /></div>
+      <div class="field"><label>Categoría</label><input type="text" id="fCategoria" placeholder="Cuidado capilar" /></div>
+      <div class="field"><label>Proveedor</label><input type="text" id="fProveedor" placeholder="Distribuidora XYZ" /></div>
+      <div class="field"><label>Precio (€)</label><input type="number" id="fPrecio" step="0.01" placeholder="0.00" /></div>
+      <div class="field"><label>Código de barras</label><input type="text" id="fCodigo" placeholder="7501234567890" /></div>
+      <div class="field"><label>Gramaje (g) *</label><input type="number" id="fGramaje" step="0.1" placeholder="250" /></div>
+      <div class="field"><label>Stock inicial (g)</label><input type="number" id="fStock" step="0.1" placeholder="0" /></div>
+      <div class="field"><label>Notas</label><textarea id="fNotas" placeholder="Información adicional..." rows="2"></textarea></div>
+      <input type="hidden" id="fEditId" />
+      <div class="actions"><button class="secondary" id="btnModalCancel">Cancelar</button><button id="btnModalSave">💾 Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- Modal Cliente -->
+  <div class="modal-overlay" id="modalCliente">
+    <div class="modal">
+      <h2>Nuevo Cliente</h2>
+      <div class="field"><label>Nombre *</label><input type="text" id="fClienteNombre" /></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="fClienteTelefono" /></div>
+      <div class="field"><label>Email</label><input type="email" id="fClienteEmail" /></div>
+      <div class="actions"><button class="secondary" id="btnClienteCancel">Cancelar</button><button id="btnClienteSave">💾 Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- Modal Estilista -->
+  <div class="modal-overlay" id="modalEstilista">
+    <div class="modal">
+      <h2>Nuevo Estilista</h2>
+      <div class="field"><label>Nombre *</label><input type="text" id="fEstilistaNombre" /></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="fEstilistaTelefono" /></div>
+      <div class="field"><label>Email</label><input type="email" id="fEstilistaEmail" /></div>
+      <div class="actions"><button class="secondary" id="btnEstilistaCancel">Cancelar</button><button id="btnEstilistaSave">💾 Guardar</button></div>
+    </div>
+  </div>
+
+  <!-- Modal Proveedor -->
+  <div class="modal-overlay" id="modalProveedor">
+    <div class="modal">
+      <h2>Nuevo Proveedor</h2>
+      <div class="field"><label>Nombre *</label><input type="text" id="fProveedorNombre" /></div>
+      <div class="field"><label>Contacto</label><input type="text" id="fProveedorContacto" /></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="fProveedorTelefono" /></div>
+      <div class="field"><label>Email</label><input type="email" id="fProveedorEmail" /></div>
+      <div class="actions"><button class="secondary" id="btnProveedorCancel">Cancelar</button><button id="btnProveedorSave">💾 Guardar</button></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  // ============================================================
+  //  ESTADO PRINCIPAL
+  // ============================================================
+  let productos = [];
+  let historial = [];
+  let despachos = [];
+  let clientes = [];
+  let estilistas = [];
+  let proveedores = [];
+  let nextId = 1;
+  let chartInstance = null;
+
+  // ============================================================
+  //  DOM REFS
+  // ============================================================
+  const $ = id => document.getElementById(id);
+  const inventarioBody = $('tablaInventario');
+  const searchInv = $('searchInventario');
+  const alertStock = $('alertStockBajo');
+  const entradaSelect = $('entradaProductoSelect');
+  const entradaBuscar = $('entradaBuscar');
+  const entradaCantidad = $('entradaCantidad');
+  const entradaProveedorSelect = $('entradaProveedorSelect');
+  const mensajeEntrada = $('mensajeEntrada');
+  const mensajeDespacho = $('mensajeDespacho');
+  const mensajeRetiro = $('mensajeRetiro');
+  const historialBody = $('tablaHistorial');
+  const themeToggle = $('themeToggle');
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const listaDespachos = $('listaDespachos');
+  const fechaDespachoInput = $('fechaDespacho');
+  const infoDia = $('infoDia');
+  const statsTableBody = $('tablaEstadisticas');
+  const modalProducto = $('modalProducto');
+  const modalCliente = $('modalCliente');
+  const modalEstilista = $('modalEstilista');
+  const modalProveedor = $('modalProveedor');
+  const empresaInput = $('empresaInput');
+  const filtroEstilistaDespacho = $('filtroEstilistaDespacho');
+  const histFiltroTipo = $('histFiltroTipo');
+  const notasTextarea = $('notasInventario');
+  const mensajeNotas = $('mensajeNotas');
+
+  // ============================================================
+  //  FUNCIONES DE FECHA
+  // ============================================================
+  function hoyISO() { return new Date().toISOString().slice(0,10); }
+  function fechaLegible(iso) {
+    if (!iso) return '';
+    try {
+      const p = iso.split('-');
+      if (p.length===3) return `${p[2]}/${p[1]}/${p[0]}`;
+      return iso;
+    } catch(e){ return iso; }
+  }
+  function normalizarFecha(f) {
+    if (!f) return hoyISO();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(f)) return f;
+    const p = f.split('/');
+    if (p.length===3) {
+      const d=p[0].padStart(2,'0'), m=p[1].padStart(2,'0'), a=p[2];
+      if (a.length===4) return `${a}-${m}-${d}`;
+    }
+    return hoyISO();
+  }
+
+  // ============================================================
+  //  PERSISTENCIA
+  // ============================================================
+  function guardarEstado() {
+    try {
+      localStorage.setItem('spa_prof_productos', JSON.stringify(productos));
+      localStorage.setItem('spa_prof_historial', JSON.stringify(historial));
+      localStorage.setItem('spa_prof_despachos', JSON.stringify(despachos));
+      localStorage.setItem('spa_prof_clientes', JSON.stringify(clientes));
+      localStorage.setItem('spa_prof_estilistas', JSON.stringify(estilistas));
+      localStorage.setItem('spa_prof_proveedores', JSON.stringify(proveedores));
+      localStorage.setItem('spa_prof_nextId', String(nextId));
+      localStorage.setItem('spa_prof_theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+      localStorage.setItem('spa_prof_empresa', empresaInput.value);
+      localStorage.setItem('spa_prof_notas', notasTextarea.value);
+    } catch(e) {}
+  }
+
+  function cargarEstado() {
+    try {
+      const p = localStorage.getItem('spa_prof_productos');
+      const h = localStorage.getItem('spa_prof_historial');
+      const d = localStorage.getItem('spa_prof_despachos');
+      const c = localStorage.getItem('spa_prof_clientes');
+      const e = localStorage.getItem('spa_prof_estilistas');
+      const pr = localStorage.getItem('spa_prof_proveedores');
+      const id = localStorage.getItem('spa_prof_nextId');
+      const theme = localStorage.getItem('spa_prof_theme');
+      const empresa = localStorage.getItem('spa_prof_empresa');
+      const notas = localStorage.getItem('spa_prof_notas');
+      if (p) productos = JSON.parse(p);
+      if (h) historial = JSON.parse(h);
+      if (d) despachos = JSON.parse(d);
+      if (c) clientes = JSON.parse(c);
+      if (e) estilistas = JSON.parse(e);
+      if (pr) proveedores = JSON.parse(pr);
+      if (id) nextId = Number(id) || 1;
+      if (theme === 'dark') document.body.classList.add('dark');
+      if (empresa) empresaInput.value = empresa;
+      if (notas) notasTextarea.value = notas;
+    } catch(e) {}
+    productos.forEach(p => { if(!p.id) p.id = nextId++; });
+    historial.forEach(h => { if(!h.id) h.id = nextId++; h.fecha = normalizarFecha(h.fecha); });
+    despachos.forEach(d => { if(!d.id) d.id = nextId++; if(!d.estado) d.estado='abierto'; d.fecha = normalizarFecha(d.fecha); });
+    clientes.forEach(c => { if(!c.id) c.id = nextId++; });
+    estilistas.forEach(e => { if(!e.id) e.id = nextId++; });
+    proveedores.forEach(p => { if(!p.id) p.id = nextId++; });
+    const hoy = hoyISO();
+    despachos.forEach(d => { if (d.estado==='abierto' && d.fecha < hoy) d.estado='cerrado'; });
+    guardarEstado();
+  }
+
+  // ============================================================
+  //  UTILS
+  // ============================================================
+  function generarId() { return nextId++; }
+  function escHtml(s) { if(!s) return ''; return String(s).replace(/[&<>"]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]); }
+
+  // ============================================================
+  //  RENDER DASHBOARD
+  // ============================================================
+  function renderDashboard() {
+    const totalProd = productos.length;
+    const stockTotal = productos.reduce((acc,p) => acc + p.stock, 0);
+    const stockBajo = productos.filter(p => p.stock < 50).length;
+    const hoy = hoyISO();
+    const entradasHoy = historial.filter(h => h.fecha === hoy && h.tipo === 'entrada').reduce((acc,h) => acc + h.gramos, 0);
+    const salidasHoy = historial.filter(h => h.fecha === hoy && h.tipo === 'salida').reduce((acc,h) => acc + h.gramos, 0);
+    $('dashTotalProd').textContent = totalProd;
+    $('dashStockTotal').textContent = stockTotal;
+    $('dashStockBajo').textContent = stockBajo;
+    $('dashEntradasHoy').textContent = entradasHoy;
+    $('dashSalidasHoy').textContent = salidasHoy;
+
+    // Últimos 5 movimientos
+    const ultimos = historial.slice(-5).reverse();
+    const movDiv = $('dashUltimosMovimientos');
+    if (ultimos.length===0) movDiv.innerHTML = 'Sin movimientos';
+    else movDiv.innerHTML = ultimos.map(h =>
+      `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+        <span>${escHtml(h.producto)}</span>
+        <span>${h.tipo==='entrada'?'⬆':h.tipo==='retiro'?'🔽':'📤'} ${h.gramos}g</span>
+      </div>`
+    ).join('');
+
+    // Stock crítico
+    const criticos = productos.filter(p => p.stock < 50).sort((a,b)=>a.stock-b.stock).slice(0,5);
+    const critDiv = $('dashStockCritico');
+    if (criticos.length===0) critDiv.innerHTML = '✅ Todo en orden';
+    else critDiv.innerHTML = criticos.map(p =>
+      `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+        <span>${escHtml(p.nombre)}</span>
+        <span style="color:var(--gold);font-weight:600;">${p.stock}g</span>
+      </div>`
+    ).join('');
+  }
+
+  // ============================================================
+  //  RENDER INVENTARIO
+  // ============================================================
+  function renderInventario(filtro='') {
+    const f = filtro.toLowerCase().trim();
+    let filtered = productos;
+    if (f) filtered = productos.filter(p => p.nombre.toLowerCase().includes(f) || p.marca.toLowerCase().includes(f) || p.categoria.toLowerCase().includes(f));
+    if (filtered.length===0) {
+      inventarioBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">No hay productos</td></tr>`;
+    } else {
+      let html = '';
+      filtered.forEach(p => {
+        html += `<tr>
+          <td>${escHtml(p.marca)}</td>
+          <td>${escHtml(p.nombre)}</td>
+          <td>${escHtml(p.categoria)}</td>
+          <td>${p.precio ? p.precio.toFixed(2) : '-'}</td>
+          <td><strong>${p.stock}</strong> ${p.stock<50?'⚠️':''}</td>
+          <td>${escHtml(p.notas ? p.notas.substring(0,20) : '')}${p.notas && p.notas.length>20 ? '…' : ''}</td>
+          <td>
+            <button onclick="editarProducto(${p.id})" class="secondary small">✎</button>
+            <button onclick="eliminarProducto(${p.id})" class="danger small">✕</button>
+          </td>
+        </tr>`;
+      });
+      inventarioBody.innerHTML = html;
+    }
+    const bajos = productos.filter(p => p.stock < 50);
+    if (bajos.length > 0) {
+      alertStock.style.display = 'block';
+      alertStock.innerHTML = '⚠️ <strong>Stock bajo:</strong> ' + bajos.map(p => `${p.nombre} (${p.stock}g)`).join(' | ');
+    } else alertStock.style.display = 'none';
+    actualizarSelects();
+    guardarEstado();
+  }
+
+  // ============================================================
+  //  SELECTS Y LISTAS
+  // ============================================================
+  function actualizarSelects() {
+    // Entradas - productos
+    const filtroEnt = entradaBuscar.value.toLowerCase().trim();
+    let prodFilt = productos;
+    if (filtroEnt) prodFilt = productos.filter(p => p.nombre.toLowerCase().includes(filtroEnt) || p.marca.toLowerCase().includes(filtroEnt));
+    entradaSelect.innerHTML = `<option value="">-- Seleccionar --</option>` +
+      prodFilt.map(p => `<option value="${p.id}">${escHtml(p.marca)} ${escHtml(p.nombre)} (${p.stock}g)</option>`).join('');
+
+    // Entradas - proveedores
+    entradaProveedorSelect.innerHTML = `<option value="">-- Proveedor --</option>` +
+      proveedores.map(p => `<option value="${p.id}">${escHtml(p.nombre)}</option>`).join('') +
+      `<option value="__new">➕ Nuevo proveedor</option>`;
+
+    // Retiros - productos
+    const filtroRet = $('retiroBuscar').value.toLowerCase().trim();
+    let prodFiltRet = productos;
+    if (filtroRet) prodFiltRet = productos.filter(p => p.nombre.toLowerCase().includes(filtroRet) || p.marca.toLowerCase().includes(filtroRet));
+    const retiroSelect = $('retiroProductoSelect');
+    if (retiroSelect) retiroSelect.innerHTML = `<option value="">-- Seleccionar --</option>` +
+      prodFiltRet.map(p => `<option value="${p.id}">${escHtml(p.marca)} ${escHtml(p.nombre)} (${p.stock}g)</option>`).join('');
+
+    // Estilistas para filtros
+    const todosEstilistas = [...new Set([...estilistas.map(e=>e.nombre), ...historial.map(h=>h.estilista).filter(e=>e && e!=='-'), ...despachos.map(d=>d.estilista).filter(e=>e)])];
+    const selEstHist = $('histFiltroEstilista');
+    if (selEstHist) {
+      const cur = selEstHist.value;
+      selEstHist.innerHTML = `<option value="">Todos los estilistas</option>` +
+        todosEstilistas.map(e => `<option value="${escHtml(e)}">${escHtml(e)}</option>`).join('');
+      selEstHist.value = cur;
+    }
+    if (filtroEstilistaDespacho) {
+      const cur = filtroEstilistaDespacho.value;
+      filtroEstilistaDespacho.innerHTML = `<option value="">Todos</option>` +
+        todosEstilistas.map(e => `<option value="${escHtml(e)}">${escHtml(e)}</option>`).join('');
+      filtroEstilistaDespacho.value = cur;
+    }
+
+    // Estadísticas - productos
+    const statsFilter = $('statsProductoFiltro');
+    if (statsFilter) {
+      const cur = statsFilter.value;
+      statsFilter.innerHTML = `<option value="">Todos los productos</option>` +
+        productos.map(p => `<option value="${p.id}">${escHtml(p.marca)} ${escHtml(p.nombre)}</option>`).join('');
+      statsFilter.value = cur;
+    }
+  }
+
+  // ============================================================
+  //  MODAL PRODUCTO (con campo Notas)
+  // ============================================================
+  function abrirModalProducto(producto=null) {
+    const title = $('modalTitle');
+    const fMarca = $('fMarca'), fNombre = $('fNombre'), fCategoria = $('fCategoria'), fProveedor = $('fProveedor');
+    const fPrecio = $('fPrecio'), fCodigo = $('fCodigo'), fGramaje = $('fGramaje'), fStock = $('fStock'), fEditId = $('fEditId');
+    const fNotas = $('fNotas');
+    if (producto) {
+      title.textContent = 'Editar Producto';
+      fMarca.value = producto.marca||''; fNombre.value = producto.nombre||''; fCategoria.value = producto.categoria||'';
+      fProveedor.value = producto.proveedor||''; fPrecio.value = producto.precio||''; fCodigo.value = producto.codigo||'';
+      fGramaje.value = producto.gramaje||''; fStock.value = producto.stock||0; fEditId.value = producto.id;
+      fNotas.value = producto.notas||'';
+    } else {
+      title.textContent = 'Agregar Producto';
+      fMarca.value=''; fNombre.value=''; fCategoria.value=''; fProveedor.value=''; fPrecio.value=''; fCodigo.value=''; fGramaje.value=''; fStock.value='0'; fEditId.value='';
+      fNotas.value='';
+    }
+    modalProducto.classList.add('active');
+  }
+  function cerrarModalProducto() { modalProducto.classList.remove('active'); }
+  function guardarProductoModal() {
+    const fMarca = $('fMarca'), fNombre = $('fNombre'), fCategoria = $('fCategoria'), fProveedor = $('fProveedor');
+    const fPrecio = $('fPrecio'), fCodigo = $('fCodigo'), fGramaje = $('fGramaje'), fStock = $('fStock'), fEditId = $('fEditId');
+    const fNotas = $('fNotas');
+    const marca = fMarca.value.trim(), nombre = fNombre.value.trim();
+    if (!marca || !nombre) { alert('Marca y Nombre son obligatorios.'); return; }
+    const gramaje = parseFloat(fGramaje.value);
+    if (isNaN(gramaje) || gramaje <= 0) { alert('Gramaje debe ser positivo.'); return; }
+    const stock = parseFloat(fStock.value) || 0, precio = parseFloat(fPrecio.value) || 0;
+    const notas = fNotas.value.trim();
+    const id = fEditId.value ? parseInt(fEditId.value) : null;
+    if (id) {
+      const p = productos.find(prod => prod.id === id);
+      if (p) { p.marca=marca; p.nombre=nombre; p.categoria=fCategoria.value.trim(); p.proveedor=fProveedor.value.trim(); p.precio=precio; p.codigo=fCodigo.value.trim(); p.gramaje=gramaje; p.stock=stock; p.notas=notas; }
+    } else {
+      productos.push({ id:generarId(), marca, nombre, categoria:fCategoria.value.trim(), proveedor:fProveedor.value.trim(), precio, codigo:fCodigo.value.trim(), gramaje, stock, notas });
+    }
+    cerrarModalProducto();
+    renderInventario(searchInv.value);
+    actualizarEstadisticas();
+    renderAjustes();
+    renderDashboard();
+    guardarEstado();
+  }
+
+  window.editarProducto = function(id) {
+    const p = productos.find(prod => prod.id === id);
+    if (p) abrirModalProducto(p);
+  };
+  window.eliminarProducto = function(id) {
+    if (!confirm('¿Eliminar este producto?')) return;
+    productos = productos.filter(p => p.id !== id);
+    renderInventario(searchInv.value);
+    actualizarEstadisticas();
+    renderAjustes();
+    renderDashboard();
+    guardarEstado();
+  };
+
+  // ============================================================
+  //  IMPORTAR PRODUCTOS DESDE NOTAS (formato tab/espacios múltiples)
+  // ============================================================
+  function importarDesdeNotas() {
+    const texto = notasTextarea.value;
+    if (!texto.trim()) {
+      mensajeNotas.textContent = '⚠️ El block de notas está vacío.';
+      return;
+    }
+    const lineas = texto.split(/\r?\n/).filter(line => line.trim() !== '');
+    if (lineas.length === 0) {
+      mensajeNotas.textContent = '⚠️ No hay líneas para procesar.';
+      return;
+    }
+
+    // Detectar si la primera línea es cabecera (contiene palabras clave)
+    const primera = lineas[0].toLowerCase();
+    const esCabecera = /marca|nombre|categoría|proveedor|precio|código|gramaje|stock/.test(primera);
+    let inicio = esCabecera ? 1 : 0;
+
+    let importados = 0;
+    let errores = 0;
+    for (let i = inicio; i < lineas.length; i++) {
+      const linea = lineas[i].trim();
+      if (!linea) continue;
+
+      // Intentar separar por tabulador primero
+      let partes = linea.split('\t').map(s => s.trim());
+      // Si no hay tabulador, intentar por múltiples espacios (2 o más)
+      if (partes.length < 3) {
+        partes = linea.split(/\s{2,}/).map(s => s.trim());
+      }
+      // Si aún así no hay suficientes, intentar por punto y coma
+      if (partes.length < 3) {
+        partes = linea.split(';').map(s => s.trim());
+      }
+      // Si no hay suficientes, ignorar la línea
+      if (partes.length < 3) {
+        errores++;
+        continue;
+      }
+
+      // Mapeo: [Marca, Nombre, Categoría, Proveedor, Precio, Código_de_barras, Gramaje, Stock_inicial]
+      const marca = partes[0] || 'Sin marca';
+      const nombre = partes[1] || 'Sin nombre';
+      const categoria = partes[2] || '';
+      const proveedor = partes[3] || '';
+      const precio = parseFloat(partes[4]) || 0;
+      const codigo = partes[5] || '';
+      const gramaje = parseFloat(partes[6]) || 250;
+      const stock = parseFloat(partes[7]) || 0;
+
+      // Agregar producto
+      productos.push({
+        id: generarId(),
+        marca,
+        nombre,
+        categoria,
+        proveedor,
+        precio,
+        codigo,
+        gramaje,
+        stock,
+        notas: ''  // campo notas vacío
+      });
+      importados++;
+    }
+
+    if (importados > 0) {
+      mensajeNotas.textContent = `✅ Se importaron ${importados} productos. ${errores > 0 ? `(${errores} líneas ignoradas)` : ''}`;
+      renderInventario(searchInv.value);
+      actualizarEstadisticas();
+      renderAjustes();
+      renderDashboard();
+      guardarEstado();
+    } else {
+      mensajeNotas.textContent = '❌ No se pudo importar ningún producto. Revisa el formato (tabulador o múltiples espacios).';
+    }
+  }
+
+  // ============================================================
+  //  MODALES: CLIENTE, ESTILISTA, PROVEEDOR
+  // ============================================================
+  function abrirModalCliente() { modalCliente.classList.add('active'); }
+  function cerrarModalCliente() { modalCliente.classList.remove('active'); }
+  function guardarModalCliente() {
+    const nom = $('fClienteNombre').value.trim();
+    if (!nom) { alert('Nombre es obligatorio'); return; }
+    clientes.push({ id:generarId(), nombre:nom, telefono:$('fClienteTelefono').value.trim(), email:$('fClienteEmail').value.trim() });
+    cerrarModalCliente();
+    $('fClienteNombre').value=''; $('fClienteTelefono').value=''; $('fClienteEmail').value='';
+    guardarEstado();
+    renderDespachos();
+  }
+
+  function abrirModalEstilista() { modalEstilista.classList.add('active'); }
+  function cerrarModalEstilista() { modalEstilista.classList.remove('active'); }
+  function guardarModalEstilista() {
+    const nom = $('fEstilistaNombre').value.trim();
+    if (!nom) { alert('Nombre es obligatorio'); return; }
+    estilistas.push({ id:generarId(), nombre:nom, telefono:$('fEstilistaTelefono').value.trim(), email:$('fEstilistaEmail').value.trim() });
+    cerrarModalEstilista();
+    $('fEstilistaNombre').value=''; $('fEstilistaTelefono').value=''; $('fEstilistaEmail').value='';
+    guardarEstado();
+    actualizarSelects();
+    renderDespachos();
+  }
+
+  function abrirModalProveedor() { modalProveedor.classList.add('active'); }
+  function cerrarModalProveedor() { modalProveedor.classList.remove('active'); }
+  function guardarModalProveedor() {
+    const nom = $('fProveedorNombre').value.trim();
+    if (!nom) { alert('Nombre es obligatorio'); return; }
+    proveedores.push({ id:generarId(), nombre:nom, contacto:$('fProveedorContacto').value.trim(), telefono:$('fProveedorTelefono').value.trim(), email:$('fProveedorEmail').value.trim() });
+    cerrarModalProveedor();
+    $('fProveedorNombre').value=''; $('fProveedorContacto').value=''; $('fProveedorTelefono').value=''; $('fProveedorEmail').value='';
+    guardarEstado();
+    actualizarSelects();
+  }
+
+  // ============================================================
+  //  DESPACHOS
+  // ============================================================
+  function renderDespachos() {
+    const fechaSel = fechaDespachoInput.value || hoyISO();
+    const estilistaFiltro = filtroEstilistaDespacho.value;
+    let despachosDia = despachos.filter(d => d.fecha === fechaSel);
+    if (estilistaFiltro) despachosDia = despachosDia.filter(d => d.estilista === estilistaFiltro);
+
+    if (despachosDia.length === 0) {
+      listaDespachos.innerHTML = `<div style="color:var(--text-secondary);padding:10px 0;">No hay despachos para esta fecha${estilistaFiltro?' y estilista':''}.</div>`;
+      infoDia.textContent = fechaSel === hoyISO() ? '(hoy)' : '';
+      return;
+    }
+
+    let html = '';
+    despachosDia.forEach(despacho => {
+      const esAbierto = despacho.estado === 'abierto';
+      const soloLectura = !esAbierto || fechaSel !== hoyISO();
+      html += `<div class="despacho-card" data-id="${despacho.id}">
+        <div class="header">
+          <span class="titulo">#${despacho.id} - ${fechaLegible(despacho.fecha)}</span>
+          <span class="estado ${despacho.estado}">${despacho.estado.toUpperCase()}</span>
+          <button onclick="eliminarDespacho(${despacho.id})" class="danger small">🗑</button>
+        </div>
+        <div class="campos">
+          <select class="input-estilista" ${soloLectura?'disabled':''}>
+            <option value="">-- Estilista --</option>
+            ${estilistas.map(e => `<option value="${escHtml(e.nombre)}" ${e.nombre===despacho.estilista?'selected':''}>${escHtml(e.nombre)}</option>`).join('')}
+            <option value="__new">➕ Nuevo estilista</option>
+          </select>
+          <select class="input-cliente" ${soloLectura?'disabled':''}>
+            <option value="">-- Cliente --</option>
+            ${clientes.map(c => `<option value="${escHtml(c.nombre)}" ${c.nombre===despacho.cliente?'selected':''}>${escHtml(c.nombre)}</option>`).join('')}
+            <option value="__new">➕ Nuevo cliente</option>
+          </select>
+          <input type="text" class="input-orden" value="${escHtml(despacho.orden||'')}" placeholder="Nº Orden" ${soloLectura?'disabled':''} />
+          <textarea class="input-observaciones" placeholder="Observaciones" rows="1" ${soloLectura?'disabled':''}>${escHtml(despacho.observaciones||'')}</textarea>
+        </div>
+        <div class="despacho-items">
+          ${despacho.items.length===0?'<div style="color:var(--text-secondary);font-size:0.85rem;padding:4px 0;">Sin productos</div>':
+            despacho.items.map((item,i) => `
+              <div class="despacho-item">
+                <span class="info"><strong>${escHtml(item.nombreProducto)}</strong> — ${item.gramosUsar}g</span>
+                <div class="actions">
+                  ${!soloLectura ? `
+                    <button onclick="editarItemDespacho(${despacho.id}, ${i})" class="secondary small">✎</button>
+                    <button onclick="eliminarItemDespacho(${despacho.id}, ${i})" class="danger small">✕</button>
+                  ` : ''}
+                </div>
+              </div>
+            `).join('')
+          }
+        </div>
+        ${!soloLectura ? `
+          <div class="despacho-agregar">
+            <div class="campo-busqueda" style="flex:1;">
+              <input type="text" class="buscar-prod-despacho" placeholder="Buscar producto..." data-despacho="${despacho.id}" />
+              <select class="select-prod-despacho" data-despacho="${despacho.id}">
+                <option value="">-- Seleccionar --</option>
+                ${productos.map(p => `<option value="${p.id}">${escHtml(p.marca)} ${escHtml(p.nombre)} (${p.stock}g)</option>`).join('')}
+              </select>
+            </div>
+            <input type="number" class="gramos-despacho" placeholder="Gramos" min="1" value="1" style="width:100px;" data-despacho="${despacho.id}" />
+            <button onclick="agregarItemDespacho(${despacho.id})" class="small">➕ Agregar</button>
+          </div>
+          <div style="margin-top:8px;">
+            <button onclick="terminarDespacho(${despacho.id})" class="success small">✅ Terminar</button>
+          </div>
+        ` : ''}
+      </div>`;
+    });
+    listaDespachos.innerHTML = html;
+    infoDia.textContent = fechaSel === hoyISO() ? '(hoy)' : '';
+
+    // Eventos: búsqueda de productos en despacho
+    document.querySelectorAll('.buscar-prod-despacho').forEach(inp => {
+      inp.addEventListener('input', function() {
+        const id = parseInt(this.dataset.despacho);
+        filtrarProductosDespacho(id, this.value);
+      });
+    });
+    document.querySelectorAll('.select-prod-despacho').forEach(sel => {
+      sel.addEventListener('change', function() {
+        const inp = this.parentElement.querySelector('.buscar-prod-despacho');
+        if (inp) { const opt = this.options[this.selectedIndex]; inp.value = opt.textContent.trim(); }
+      });
+    });
+    // Eventos: nuevo estilista / cliente
+    document.querySelectorAll('.input-estilista').forEach(sel => {
+      sel.addEventListener('change', function() {
+        if (this.value === '__new') { this.value=''; abrirModalEstilista(); }
+      });
+    });
+    document.querySelectorAll('.input-cliente').forEach(sel => {
+      sel.addEventListener('change', function() {
+        if (this.value === '__new') { this.value=''; abrirModalCliente(); }
+      });
+    });
+    // Guardar cambios de estilista/cliente/orden/observaciones al perder foco
+    document.querySelectorAll('.input-estilista, .input-cliente, .input-orden, .input-observaciones').forEach(el => {
+      el.addEventListener('change', function() {
+        const card = this.closest('.despacho-card');
+        if (!card) return;
+        const id = parseInt(card.dataset.id);
+        const desp = despachos.find(d => d.id === id);
+        if (!desp || desp.estado !== 'abierto') return;
+        if (this.classList.contains('input-estilista')) desp.estilista = this.value;
+        else if (this.classList.contains('input-cliente')) desp.cliente = this.value;
+        else if (this.classList.contains('input-orden')) desp.orden = this.value;
+        else if (this.classList.contains('input-observaciones')) desp.observaciones = this.value;
+        guardarEstado();
+      });
+    });
+  }
+
+  function filtrarProductosDespacho(despachoId, filtro) {
+    const select = document.querySelector(`.select-prod-despacho[data-despacho="${despachoId}"]`);
+    if (!select) return;
+    const f = filtro.toLowerCase().trim();
+    let opts = '<option value="">-- Seleccionar --</option>';
+    productos.forEach(p => {
+      const texto = `${p.marca} ${p.nombre}`;
+      if (!f || texto.toLowerCase().includes(f)) opts += `<option value="${p.id}">${escHtml(texto)} (${p.stock}g)</option>`;
+    });
+    select.innerHTML = opts;
+  }
+
+  function crearNuevoDespacho() {
+    const fecha = fechaDespachoInput.value || hoyISO();
+    if (fecha !== hoyISO()) { mensajeDespacho.textContent = '❌ Solo hoy.'; return; }
+    const nuevo = { id:generarId(), fecha, estilista:'', cliente:'', orden:'', observaciones:'', items:[], estado:'abierto' };
+    despachos.push(nuevo);
+    guardarEstado();
+    renderDespachos();
+    mensajeDespacho.textContent = `✅ Despacho #${nuevo.id} creado.`;
+  }
+
+  window.eliminarDespacho = function(id) {
+    const desp = despachos.find(d => d.id === id);
+    if (!desp) return;
+    if (!confirm(`¿Eliminar despacho #${id} (${desp.estado})? No restaura stock.`)) return;
+    despachos = despachos.filter(d => d.id !== id);
+    guardarEstado();
+    renderDespachos();
+    mensajeDespacho.textContent = `🗑 Despacho #${id} eliminado.`;
+  };
+
+  window.agregarItemDespacho = function(despachoId) {
+    const despacho = despachos.find(d => d.id === despachoId);
+    if (!despacho || despacho.estado !== 'abierto' || despacho.fecha !== hoyISO()) {
+      mensajeDespacho.textContent = '❌ Solo despachos abiertos de hoy.';
+      return;
+    }
+    const select = document.querySelector(`.select-prod-despacho[data-despacho="${despachoId}"]`);
+    const gramosInput = document.querySelector(`.gramos-despacho[data-despacho="${despachoId}"]`);
+    if (!select || !gramosInput) return;
+    const prodId = parseInt(select.value);
+    if (!prodId) { mensajeDespacho.textContent = '❌ Selecciona producto.'; return; }
+    const gramos = parseFloat(gramosInput.value);
+    if (isNaN(gramos) || gramos <= 0) { mensajeDespacho.textContent = '❌ Gramos inválidos.'; return; }
+    const prod = productos.find(p => p.id === prodId);
+    if (!prod) { mensajeDespacho.textContent = '❌ Producto no encontrado.'; return; }
+    if (gramos > prod.stock) { mensajeDespacho.textContent = `❌ Stock: ${prod.stock}g.`; return; }
+    // Asegurar que tiene estilista y cliente
+    const estilistaSel = document.querySelector(`.despacho-card[data-id="${despachoId}"] .input-estilista`);
+    const clienteSel = document.querySelector(`.despacho-card[data-id="${despachoId}"] .input-cliente`);
+    const estilista = estilistaSel ? estilistaSel.value.trim() : '';
+    const cliente = clienteSel ? clienteSel.value.trim() : '';
+    if (!estilista || !cliente) { mensajeDespacho.textContent = '❌ Estilista y cliente obligatorios.'; return; }
+    despacho.estilista = estilista;
+    despacho.cliente = cliente;
+
+    despacho.items.push({ productoId: prod.id, gramosUsar: gramos, nombreProducto: `${prod.marca} ${prod.nombre}` });
+    gramosInput.value = '1';
+    select.value = '';
+    const searchInput = document.querySelector(`.buscar-prod-despacho[data-despacho="${despachoId}"]`);
+    if (searchInput) searchInput.value = '';
+    filtrarProductosDespacho(despachoId, '');
+    guardarEstado();
+    renderDespachos();
+    mensajeDespacho.textContent = `➕ "${prod.nombre}" (${gramos}g)`;
+  };
+
+  window.editarItemDespacho = function(despachoId, idx) {
+    const despacho = despachos.find(d => d.id === despachoId);
+    if (!despacho || despacho.estado !== 'abierto' || despacho.fecha !== hoyISO()) return;
+    const item = despacho.items[idx];
+    if (!item) return;
+    const nuevo = parseFloat(prompt('Nuevos gramos:', item.gramosUsar));
+    if (isNaN(nuevo) || nuevo <= 0) { alert('Inválido'); return; }
+    const prod = productos.find(p => p.id === item.productoId);
+    if (!prod) { alert('Producto no encontrado'); return; }
+    let usoTotal = 0;
+    despacho.items.forEach(it => { if (it.productoId === item.productoId) usoTotal += it.gramosUsar; });
+    const nuevoTotal = usoTotal - item.gramosUsar + nuevo;
+    if (nuevoTotal > prod.stock) { alert(`Stock: ${prod.stock}g. Uso total: ${nuevoTotal}g.`); return; }
+    item.gramosUsar = nuevo;
+    guardarEstado();
+    renderDespachos();
+    mensajeDespacho.textContent = '✎ Actualizado.';
+  };
+
+  window.eliminarItemDespacho = function(despachoId, idx) {
+    const despacho = despachos.find(d => d.id === despachoId);
+    if (!despacho || despacho.estado !== 'abierto' || despacho.fecha !== hoyISO()) return;
+    if (!confirm('¿Eliminar item?')) return;
+    despacho.items.splice(idx, 1);
+    guardarEstado();
+    renderDespachos();
+    mensajeDespacho.textContent = '🗑 Item eliminado.';
+  };
+
+  window.terminarDespacho = function(despachoId) {
+    const despacho = despachos.find(d => d.id === despachoId);
+    if (!despacho || despacho.estado !== 'abierto' || despacho.fecha !== hoyISO()) {
+      mensajeDespacho.textContent = '❌ No se puede terminar.';
+      return;
+    }
+    const estilista = despacho.estilista.trim();
+    const cliente = despacho.cliente.trim();
+    if (!estilista || !cliente) { mensajeDespacho.textContent = '❌ Faltan estilista o cliente.'; return; }
+    if (despacho.items.length === 0) { mensajeDespacho.textContent = '❌ Sin productos.'; return; }
+    let errores = [];
+    despacho.items.forEach(item => {
+      const prod = productos.find(p => p.id === item.productoId);
+      if (!prod) errores.push(`Producto no encontrado: ${item.nombreProducto}`);
+      else if (item.gramosUsar > prod.stock) errores.push(`Stock insuficiente para "${prod.nombre}" (disponible: ${prod.stock}g)`);
+    });
+    if (errores.length > 0) { mensajeDespacho.textContent = '❌ ' + errores.join(' | '); return; }
+    let total = 0;
+    despacho.items.forEach(item => {
+      const prod = productos.find(p => p.id === item.productoId);
+      if (prod) {
+        prod.stock -= item.gramosUsar;
+        total += item.gramosUsar;
+        historial.push({ id:generarId(), fecha:hoyISO(), tipo:'salida', estilista, cliente, producto:item.nombreProducto, gramos:item.gramosUsar, motivo:despacho.observaciones||'' });
+      }
+    });
+    despacho.estado = 'cerrado';
+    guardarEstado();
+    renderDespachos();
+    renderInventario(searchInv.value);
+    renderHistorialConFiltros();
+    actualizarEstadisticas();
+    renderDashboard();
+    mensajeDespacho.textContent = `✅ Despacho #${despachoId} completado (${total}g).`;
+  };
+
+  // ============================================================
+  //  RETIROS
+  // ============================================================
+  function registrarRetiro() {
+    const select = $('retiroProductoSelect');
+    const cantidadInput = $('retiroCantidad');
+    const motivoInput = $('retiroMotivo');
+    const prodId = parseInt(select.value);
+    if (!prodId) { mensajeRetiro.textContent = '❌ Selecciona producto.'; return; }
+    const gramos = parseFloat(cantidadInput.value);
+    if (isNaN(gramos) || gramos <= 0) { mensajeRetiro.textContent = '❌ Gramos inválidos.'; return; }
+    const prod = productos.find(p => p.id === prodId);
+    if (!prod) { mensajeRetiro.textContent = '❌ Producto no encontrado.'; return; }
+    if (gramos > prod.stock) { mensajeRetiro.textContent = `❌ Stock: ${prod.stock}g.`; return; }
+    const motivo = motivoInput.value.trim() || 'Sin motivo';
+    prod.stock -= gramos;
+    historial.push({ id:generarId(), fecha:hoyISO(), tipo:'retiro', estilista:'-', cliente:'-', producto:`${prod.marca} ${prod.nombre}`, gramos, motivo });
+    guardarEstado();
+    renderInventario(searchInv.value);
+    renderHistorialConFiltros();
+    actualizarEstadisticas();
+    renderAjustes();
+    renderDashboard();
+    mensajeRetiro.textContent = `🔽 Retiro: ${gramos}g de "${prod.nombre}" (${motivo})`;
+    cantidadInput.value = '1';
+    select.value = '';
+    $('retiroBuscar').value = '';
+    actualizarSelects();
+  }
+
+  // ============================================================
+  //  HISTORIAL
+  // ============================================================
+  function renderHistorialConFiltros() {
+    const desde = $('histFechaDesde').value;
+    const hasta = $('histFechaHasta').value;
+    const texto = $('histFiltroTexto').value.toLowerCase().trim();
+    const estilista = $('histFiltroEstilista').value;
+    const tipo = $('histFiltroTipo').value;
+
+    let filtered = historial.slice().reverse();
+    if (desde) filtered = filtered.filter(h => h.fecha >= desde);
+    if (hasta) filtered = filtered.filter(h => h.fecha <= hasta);
+    if (texto) filtered = filtered.filter(h => h.producto.toLowerCase().includes(texto) || h.estilista.toLowerCase().includes(texto) || h.cliente.toLowerCase().includes(texto) || (h.motivo && h.motivo.toLowerCase().includes(texto)));
+    if (estilista) filtered = filtered.filter(h => h.estilista === estilista);
+    if (tipo) filtered = filtered.filter(h => h.tipo === tipo);
+
+    if (filtered.length === 0) {
+      historialBody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-secondary);">Sin movimientos</td></tr>`;
+    } else {
+      let html = '';
+      filtered.forEach(h => {
+        const tipoLabel = h.tipo === 'entrada' ? '⬆ Entrada' : h.tipo === 'retiro' ? '🔽 Retiro' : '📤 Salida';
+        const responsable = h.tipo === 'entrada' ? h.cliente : h.estilista;
+        const cliente = h.tipo === 'entrada' ? '-' : h.cliente;
+        html += `<tr>
+          <td>${escHtml(fechaLegible(h.fecha))}</td>
+          <td>${tipoLabel}</td>
+          <td>${escHtml(responsable)}</td>
+          <td>${escHtml(cliente)}</td>
+          <td>${escHtml(h.producto)}</td>
+          <td>${h.gramos}</td>
+          <td>${escHtml(h.motivo||'')}</td>
+        </tr>`;
+      });
+      historialBody.innerHTML = html;
+    }
+  }
+
+  function limpiarHistorial() {
+    if (!confirm('¿Eliminar todo el historial? Esta acción no se puede deshacer.')) return;
+    historial = [];
+    renderHistorialConFiltros();
+    actualizarEstadisticas();
+    guardarEstado();
+  }
+
+  // ============================================================
+  //  ESTADÍSTICAS Y INFORME DE DESPACHOS
+  // ============================================================
+  function actualizarEstadisticas() {
+    const desde = $('statsFechaDesde').value;
+    const hasta = $('statsFechaHasta').value;
+    const prodFiltro = parseInt($('statsProductoFiltro').value) || null;
+
+    let filtrados = historial.slice();
+    if (desde) filtrados = filtrados.filter(h => h.fecha >= desde);
+    if (hasta) filtrados = filtrados.filter(h => h.fecha <= hasta);
+    if (prodFiltro) {
+      const prod = productos.find(p => p.id === prodFiltro);
+      if (prod) filtrados = filtrados.filter(h => h.producto === `${prod.marca} ${prod.nombre}`);
+    }
+
+    let totalEntradas=0, totalSalidas=0, totalRetiros=0;
+    const mapa = {};
+    filtrados.forEach(h => {
+      if (h.tipo === 'entrada') totalEntradas += h.gramos;
+      else if (h.tipo === 'retiro') totalRetiros += h.gramos;
+      else totalSalidas += h.gramos;
+      if (!mapa[h.producto]) mapa[h.producto] = { entradas:0, salidas:0, retiros:0 };
+      if (h.tipo === 'entrada') mapa[h.producto].entradas += h.gramos;
+      else if (h.tipo === 'retiro') mapa[h.producto].retiros += h.gramos;
+      else mapa[h.producto].salidas += h.gramos;
+    });
+
+    $('totalEntradas').textContent = totalEntradas;
+    $('totalSalidas').textContent = totalSalidas;
+    $('totalRetiros').textContent = totalRetiros;
+    $('totalProductos').textContent = Object.keys(mapa).length;
+
+    let html = '';
+    const keys = Object.keys(mapa);
+    if (keys.length === 0) {
+      html = `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">Sin datos</td></tr>`;
+    } else {
+      keys.forEach(nombre => {
+        const data = mapa[nombre];
+        const prod = productos.find(p => `${p.marca} ${p.nombre}` === nombre);
+        const stock = prod ? prod.stock : 0;
+        html += `<tr><td>${escHtml(nombre)}</td><td>${data.entradas}</td><td>${data.salidas}</td><td>${data.retiros||0}</td><td>${stock}</td></tr>`;
+      });
+    }
+    statsTableBody.innerHTML = html;
+
+    // Top estilistas
+    const estilistasMap = {};
+    historial.filter(h => h.tipo === 'salida').forEach(h => {
+      if (!estilistasMap[h.estilista]) estilistasMap[h.estilista] = 0;
+      estilistasMap[h.estilista] += h.gramos;
+    });
+    const sorted = Object.entries(estilistasMap).sort((a,b) => b[1]-a[1]);
+    const topDiv = $('topEstilistas');
+    if (sorted.length === 0) topDiv.innerHTML = '<p style="color:var(--text-secondary);">Sin datos</p>';
+    else topDiv.innerHTML = sorted.map(([nombre, gramos]) =>
+      `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);">
+        <span>${escHtml(nombre)}</span><span style="font-weight:600;">${gramos}g</span>
+      </div>`
+    ).join('');
+
+    // Gráfico
+    const prodSalidas = {};
+    historial.filter(h => h.tipo === 'salida').forEach(h => {
+      if (!prodSalidas[h.producto]) prodSalidas[h.producto] = 0;
+      prodSalidas[h.producto] += h.gramos;
+    });
+    const sortedProd = Object.entries(prodSalidas).sort((a,b) => b[1]-a[1]).slice(0,5);
+    const labels = sortedProd.map(([nombre]) => nombre);
+    const data = sortedProd.map(([, gramos]) => gramos);
+
+    if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+    if (labels.length > 0 && data.length > 0) {
+      const ctx = document.getElementById('chartProductos').getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Gramos despachados', data, backgroundColor: 'rgba(201,168,76,0.7)', borderColor: 'rgba(201,168,76,1)', borderWidth:1 }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, title:{display:true, text:'Top 5 productos más despachados'} }, scales:{ y:{beginAtZero:true} } }
+      });
+    } else {
+      const ctx = document.getElementById('chartProductos').getContext('2d');
+      ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+      ctx.font = '16px Poppins, sans-serif';
+      ctx.fillStyle = '#999';
+      ctx.textAlign = 'center';
+      ctx.fillText('No hay datos para mostrar', ctx.canvas.width/2, ctx.canvas.height/2);
+    }
+  }
+
+  // ===== INFORME DE DESPACHOS =====
+  function generarInformeDespachos() {
+    const mes = parseInt($('informeMes').value);
+    const anio = parseInt($('informeAnio').value);
+    const salidas = historial.filter(h => h.tipo === 'salida');
+    const filtradas = salidas.filter(h => {
+      const fecha = new Date(h.fecha);
+      return fecha.getMonth() === mes - 1 && fecha.getFullYear() === anio;
+    });
+    const container = $('informeContainer');
+    if (filtradas.length === 0) {
+      container.style.display = 'block';
+      container.innerHTML = `<div style="text-align:center;color:var(--text-secondary);padding:20px;">No hay despachos para ${mes}/${anio}.</div>`;
+      return;
+    }
+
+    const totalGramos = filtradas.reduce((acc, h) => acc + h.gramos, 0);
+    const totalServicios = filtradas.length;
+
+    const porProducto = {};
+    filtradas.forEach(h => {
+      if (!porProducto[h.producto]) porProducto[h.producto] = { gramos: 0, cantidad: 0 };
+      porProducto[h.producto].gramos += h.gramos;
+      porProducto[h.producto].cantidad += 1;
+    });
+    const productosSorted = Object.entries(porProducto).sort((a,b) => b[1].gramos - a[1].gramos);
+
+    const porEstilista = {};
+    filtradas.forEach(h => {
+      if (!porEstilista[h.estilista]) porEstilista[h.estilista] = { gramos: 0, cantidad: 0 };
+      porEstilista[h.estilista].gramos += h.gramos;
+      porEstilista[h.estilista].cantidad += 1;
+    });
+    const estilistasSorted = Object.entries(porEstilista).sort((a,b) => b[1].gramos - a[1].gramos);
+
+    const porCliente = {};
+    filtradas.forEach(h => {
+      if (!porCliente[h.cliente]) porCliente[h.cliente] = { gramos: 0, cantidad: 0 };
+      porCliente[h.cliente].gramos += h.gramos;
+      porCliente[h.cliente].cantidad += 1;
+    });
+    const clientesSorted = Object.entries(porCliente).sort((a,b) => b[1].gramos - a[1].gramos);
+
+    let html = `<div class="resumen">
+      <div class="item"><div class="valor">${totalServicios}</div><div class="label">Total servicios</div></div>
+      <div class="item"><div class="valor">${totalGramos}g</div><div class="label">Total gramos</div></div>
+      <div class="item"><div class="valor">${Object.keys(porProducto).length}</div><div class="label">Productos distintos</div></div>
+      <div class="item"><div class="valor">${Object.keys(porEstilista).length}</div><div class="label">Estilistas</div></div>
+    </div>`;
+
+    html += `<h4 style="margin:10px 0;color:var(--gold);">📦 Por producto</h4>
+    <table><thead><tr><th>Producto</th><th>Cantidad</th><th>Gramos</th></tr></thead><tbody>`;
+    productosSorted.forEach(([nombre, data]) => {
+      html += `<tr><td>${escHtml(nombre)}</td><td>${data.cantidad}</td><td>${data.gramos}g</td></tr>`;
+    });
+    html += `</tbody></table>`;
+
+    html += `<h4 style="margin:10px 0;color:var(--gold);">💇 Por estilista</h4>
+    <table><thead><tr><th>Estilista</th><th>Cantidad</th><th>Gramos</th></tr></thead><tbody>`;
+    estilistasSorted.forEach(([nombre, data]) => {
+      html += `<tr><td>${escHtml(nombre)}</td><td>${data.cantidad}</td><td>${data.gramos}g</td></tr>`;
+    });
+    html += `</tbody></table>`;
+
+    html += `<h4 style="margin:10px 0;color:var(--gold);">👤 Por cliente</h4>
+    <table><thead><tr><th>Cliente</th><th>Cantidad</th><th>Gramos</th></tr></thead><tbody>`;
+    clientesSorted.forEach(([nombre, data]) => {
+      html += `<tr><td>${escHtml(nombre)}</td><td>${data.cantidad}</td><td>${data.gramos}g</td></tr>`;
+    });
+    html += `</tbody></table>`;
+
+    container.style.display = 'block';
+    container.innerHTML = html;
+    container.dataset.mes = mes;
+    container.dataset.anio = anio;
+  }
+
+  function exportarInformePDF() {
+    const container = $('informeContainer');
+    if (container.style.display === 'none' || !container.innerHTML.trim()) {
+      alert('Primero genera un informe.');
+      return;
+    }
+    html2canvas(container, { scale:2 }).then(canvas => {
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p','mm','a4');
+      const imgWidth=190, pageHeight=277, imgHeight=(canvas.height*imgWidth)/canvas.width;
+      pdf.text(`Informe de despachos ${container.dataset.mes}/${container.dataset.anio}`, 10, 10);
+      pdf.addImage(imgData, 'PNG', 10, 20, imgWidth, imgHeight);
+      pdf.save('informe_despachos.pdf');
+    }).catch(err => alert('Error PDF: '+err));
+  }
+
+  // ============================================================
+  //  EXPORTACIONES
+  // ============================================================
+  function exportarCSV() {
+    if (productos.length===0) { alert('Sin productos'); return; }
+    let csv = 'Marca,Nombre,Categoría,Proveedor,Precio,Código,Stock,Notas\n';
+    productos.forEach(p => { csv += `${p.marca},${p.nombre},${p.categoria},${p.proveedor},${p.precio||0},${p.codigo||''},${p.stock},${(p.notas||'').replace(/,/g,';')}\n`; });
+    const blob = new Blob([csv], { type:'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'inventario_spa.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }
+  function exportarPDF() {
+    const el = document.querySelector('#section-inventario .table-wrap');
+    if (!el || productos.length===0) { alert('Sin datos'); return; }
+    html2canvas(el, { scale:2 }).then(canvas => {
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p','mm','a4');
+      const imgWidth=190, pageHeight=277, imgHeight=(canvas.height*imgWidth)/canvas.width;
+      pdf.text('Inventario SPA LUXURY', 10, 10);
+      pdf.addImage(imgData, 'PNG', 10, 20, imgWidth, imgHeight);
+      pdf.save('inventario_spa.pdf');
+    }).catch(err => alert('Error PDF: '+err));
+  }
+  function imprimirInventario() { window.print(); }
+
+  // ============================================================
+  //  AJUSTES
+  // ============================================================
+  function renderAjustes() {
+    const bajos = productos.filter(p => p.stock < 50);
+    const contBajos = $('listaProductosBajos');
+    if (bajos.length === 0) contBajos.innerHTML = '<p style="color:var(--text-secondary);">✅ Todo en orden.</p>';
+    else contBajos.innerHTML = bajos.map(p =>
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span>${escHtml(p.marca)} ${escHtml(p.nombre)}</span>
+        <span style="color:var(--gold);font-weight:600;">${p.stock}g</span>
+      </div>`
+    ).join('');
+
+    const contCompleta = $('listaCompletaProductos');
+    if (productos.length === 0) contCompleta.innerHTML = '<p style="color:var(--text-secondary);">No hay productos.</p>';
+    else contCompleta.innerHTML = productos.map(p =>
+      `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);">
+        <span>${escHtml(p.marca)} ${escHtml(p.nombre)}</span>
+        <span style="font-weight:600;">${p.stock}g</span>
+      </div>`
+    ).join('');
+  }
+
+  function resetearDatos() {
+    if (!confirm('⚠️ ¿Resetear todos los datos? Se perderán productos, historial, despachos, clientes, estilistas y proveedores.')) return;
+    productos=[]; historial=[]; despachos=[]; clientes=[]; estilistas=[]; proveedores=[]; nextId=1;
+    notasTextarea.value = '';
+    renderInventario('');
+    renderHistorialConFiltros();
+    renderDespachos();
+    actualizarEstadisticas();
+    renderAjustes();
+    renderDashboard();
+    $('mensajeAjustes').textContent = '✅ Datos reseteados.';
+    guardarEstado();
+  }
+
+  // ============================================================
+  //  NAVEGACIÓN Y TEMA
+  // ============================================================
+  function mostrarSeccion(nombre) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    const target = document.getElementById('section-'+nombre);
+    if (target) target.classList.add('active');
+    navBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.section === nombre));
+    if (nombre === 'dashboard') renderDashboard();
+    if (nombre === 'inventario') renderInventario(searchInv.value);
+    if (nombre === 'entradas') actualizarSelects();
+    if (nombre === 'despachos') { actualizarSelects(); renderDespachos(); }
+    if (nombre === 'retiros') actualizarSelects();
+    if (nombre === 'historial') { actualizarSelects(); renderHistorialConFiltros(); }
+    if (nombre === 'estadisticas') { actualizarSelects(); actualizarEstadisticas(); }
+    if (nombre === 'ajustes') renderAjustes();
+  }
+
+  function toggleTheme() { document.body.classList.toggle('dark'); guardarEstado(); }
+
+  // ============================================================
+  //  INICIALIZACIÓN Y EVENTOS
+  // ============================================================
+  function init() {
+    cargarEstado();
+    fechaDespachoInput.value = hoyISO();
+    renderDashboard();
+    renderInventario('');
+    renderHistorialConFiltros();
+    renderDespachos();
+    actualizarSelects();
+    actualizarEstadisticas();
+    renderAjustes();
+
+    // Navegación
+    navBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const section = this.dataset.section;
+        if (section) mostrarSeccion(section);
+      });
+    });
+
+    // Teclas rápidas (Ctrl+1..7)
+    document.addEventListener('keydown', function(e) {
+      if (e.ctrlKey && e.key >= '1' && e.key <= '7') {
+        e.preventDefault();
+        const sections = ['dashboard','inventario','entradas','despachos','retiros','historial','estadisticas','ajustes'];
+        const idx = parseInt(e.key) - 1;
+        if (idx < sections.length) mostrarSeccion(sections[idx]);
+      }
+    });
+
+    // Inventario
+    searchInv.addEventListener('input', function() { renderInventario(this.value); });
+    $('btnAgregarProducto').addEventListener('click', () => abrirModalProducto(null));
+
+    // Modal Producto
+    $('btnModalCancel').addEventListener('click', cerrarModalProducto);
+    $('btnModalSave').addEventListener('click', guardarProductoModal);
+    modalProducto.addEventListener('click', function(e) { if (e.target === this) cerrarModalProducto(); });
+
+    // Modal Cliente
+    $('btnClienteCancel').addEventListener('click', cerrarModalCliente);
+    $('btnClienteSave').addEventListener('click', guardarModalCliente);
+    modalCliente.addEventListener('click', function(e) { if (e.target === this) cerrarModalCliente(); });
+
+    // Modal Estilista
+    $('btnEstilistaCancel').addEventListener('click', cerrarModalEstilista);
+    $('btnEstilistaSave').addEventListener('click', guardarModalEstilista);
+    modalEstilista.addEventListener('click', function(e) { if (e.target === this) cerrarModalEstilista(); });
+
+    // Modal Proveedor
+    $('btnProveedorCancel').addEventListener('click', cerrarModalProveedor);
+    $('btnProveedorSave').addEventListener('click', guardarModalProveedor);
+    modalProveedor.addEventListener('click', function(e) { if (e.target === this) cerrarModalProveedor(); });
+
+    // Entradas
+    entradaBuscar.addEventListener('input', actualizarSelects);
+    entradaProveedorSelect.addEventListener('change', function() {
+      if (this.value === '__new') { this.value=''; abrirModalProveedor(); }
+    });
+    $('btnRegistrarEntrada').addEventListener('click', function() {
+      const id = parseInt(entradaSelect.value);
+      if (!id) { mensajeEntrada.textContent = '❌ Selecciona producto.'; return; }
+      const cant = parseInt(entradaCantidad.value);
+      if (isNaN(cant) || cant <= 0) { mensajeEntrada.textContent = '❌ Cantidad inválida.'; return; }
+      const prod = productos.find(p => p.id === id);
+      if (!prod) { mensajeEntrada.textContent = '❌ Producto no encontrado.'; return; }
+      const gramosAgregados = cant * prod.gramaje;
+      const proveedorId = parseInt(entradaProveedorSelect.value);
+      const proveedor = proveedores.find(p => p.id === proveedorId);
+      const nombreProveedor = proveedor ? proveedor.nombre : 'Sin proveedor';
+      prod.stock += gramosAgregados;
+      historial.push({ id:generarId(), fecha:hoyISO(), tipo:'entrada', estilista:'-', cliente:nombreProveedor, producto:`${prod.marca} ${prod.nombre}`, gramos:gramosAgregados, motivo:'' });
+      renderInventario(searchInv.value);
+      renderHistorialConFiltros();
+      actualizarEstadisticas();
+      renderAjustes();
+      renderDashboard();
+      mensajeEntrada.textContent = `✅ Entrada: ${cant} ud (${gramosAgregados}g) - ${nombreProveedor}`;
+      entradaCantidad.value = '1';
+      entradaSelect.value = '';
+      guardarEstado();
+    });
+
+    // Despachos
+    $('btnNuevoDespacho').addEventListener('click', crearNuevoDespacho);
+    fechaDespachoInput.addEventListener('change', renderDespachos);
+    filtroEstilistaDespacho.addEventListener('change', renderDespachos);
+
+    // Retiros
+    $('retiroBuscar').addEventListener('input', actualizarSelects);
+    $('btnRegistrarRetiro').addEventListener('click', registrarRetiro);
+
+    // Historial
+    $('btnAplicarFiltroHistorial').addEventListener('click', renderHistorialConFiltros);
+    $('btnLimpiarHistorial').addEventListener('click', limpiarHistorial);
+    $('histFiltroTipo').addEventListener('change', renderHistorialConFiltros);
+
+    // Estadísticas
+    $('btnActualizarStats').addEventListener('click', actualizarEstadisticas);
+
+    // Ajustes
+    $('btnResetearDatos').addEventListener('click', resetearDatos);
+
+    // Tema
+    themeToggle.addEventListener('click', toggleTheme);
+
+    // Exportaciones
+    $('btnExportCSV').addEventListener('click', exportarCSV);
+    $('btnExportPDF').addEventListener('click', exportarPDF);
+    $('btnImprimir').addEventListener('click', imprimirInventario);
+
+    // Empresa
+    empresaInput.addEventListener('change', guardarEstado);
+
+    // ===== Block de notas =====
+    $('btnGuardarNotas').addEventListener('click', function() {
+      guardarEstado();
+      mensajeNotas.textContent = '✅ Notas guardadas.';
+      setTimeout(() => mensajeNotas.textContent = '', 3000);
+    });
+
+    const fileInput = $('fileInputNotas');
+    fileInput.addEventListener('change', function(e) {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const contenido = ev.target.result;
+        const actual = notasTextarea.value;
+        if (actual.trim() !== '') {
+          notasTextarea.value = actual + '\n\n--- Contenido del archivo ---\n' + contenido;
+        } else {
+          notasTextarea.value = contenido;
+        }
+        mensajeNotas.textContent = `📂 Archivo "${file.name}" cargado (${contenido.length} caracteres).`;
+        guardarEstado();
+        setTimeout(() => mensajeNotas.textContent = '', 4000);
+      };
+      reader.onerror = function() {
+        mensajeNotas.textContent = '❌ Error al leer el archivo.';
+      };
+      reader.readAsText(file, 'UTF-8');
+      this.value = '';
+    });
+
+    // Botón importar desde notas
+    $('btnImportarNotas').addEventListener('click', importarDesdeNotas);
+
+    // ===== Informe de despachos =====
+    $('btnGenerarInforme').addEventListener('click', generarInformeDespachos);
+    $('btnExportarInformePDF').addEventListener('click', exportarInformePDF);
+
+    // Establecer mes/año actual
+    const ahora = new Date();
+    const mesActual = ahora.getMonth() + 1;
+    const anioActual = ahora.getFullYear();
+    $('informeMes').value = mesActual;
+    $('informeAnio').value = anioActual;
+
+    mostrarSeccion('dashboard');
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>
